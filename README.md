@@ -13,15 +13,18 @@ It encodes LaunchDarkly best practices so flag-gated code is:
 - **Removable** — each flag is read at a single boundary behind a stable seam,
   so retiring it is a mechanical edit.
 
-> **Status:** v0.1.0. Built and used locally / from GitHub — not published to a
-> marketplace.
+> **Status:** v0.2.0. Distributed via the vendored
+> [stride-copilot-marketplace](https://github.com/cheezy/stride-copilot-marketplace)
+> catalog and installable with the GitHub Copilot CLI (see [Installation](#installation)).
 
 ## Supported SDKs
 
 - **Java** — server-side SDK (`com.launchdarkly:launchdarkly-java-server-sdk`).
 - **TypeScript / Node** — server-side SDK (`@launchdarkly/node-server-sdk`).
-- **TypeScript / browser** — client-side JS SDK (`launchdarkly-js-client-sdk`).
-- **React** — React SDK (`launchdarkly-react-client-sdk`).
+- **TypeScript / browser** — v4 client-side JS SDK (`@launchdarkly/js-client-sdk`);
+  the unscoped v3 `launchdarkly-js-client-sdk` is covered as a labeled legacy path.
+- **React** — v4 React SDK (`@launchdarkly/react-sdk`); the unscoped v3
+  `launchdarkly-react-client-sdk` is covered as a labeled legacy path.
 
 ## What's in this plugin
 
@@ -37,10 +40,10 @@ commands are provided as skills).
 | [`launchdarkly-fundamentals`](skills/launchdarkly-fundamentals/SKILL.md) | SDK-agnostic concepts: flags & variations, evaluation contexts, the safe default value, streaming vs polling & local evaluation, and the flag lifecycle with the design-for-removal principle. |
 | [`launchdarkly-java-sdk`](skills/launchdarkly-java-sdk/SKILL.md) | Server-side Java SDK: one shared `LDClient` closed on shutdown, building an `LDContext`, defaulted variations, offline mode, and the `TestData` source. |
 | [`launchdarkly-typescript-node`](skills/launchdarkly-typescript-node/SKILL.md) | Server-side Node SDK in TypeScript: `init` + `waitForInitialization`, typed defaulted variations, flush/close, and the `TestData` source. |
-| [`launchdarkly-typescript-client`](skills/launchdarkly-typescript-client/SKILL.md) | Browser JS SDK + React SDK: client-side-ID init, `identify`, bootstrapping, streaming, `LDProvider`/`useFlags`/`useLDClient`, and SSR/hydration. |
+| [`launchdarkly-typescript-client`](skills/launchdarkly-typescript-client/SKILL.md) | Browser JS SDK + React SDK (v4): client-side-ID init via `createClient`/`client.start()` and `createLDReactProvider`, typed variation methods and hooks (`boolVariation`, `useBoolVariation`, `useInitializationStatus`, `useLDClient`), `identify`, bootstrapping, streaming, and SSR/hydration (v3 `LDProvider`/`useFlags` demoted to a labeled legacy section). |
 | [`launchdarkly-flag-structure`](skills/launchdarkly-flag-structure/SKILL.md) | Structuring flag-gated code for cheap removal: single-boundary reads, a stable seam, named constants, a removal note, independently testable branches (Java + TS). |
 | [`launchdarkly-testing`](skills/launchdarkly-testing/SKILL.md) | Testing **both** flag states deterministically with no network: Java/JUnit (parameterized + `@Nested`), TS Jest/Vitest (`it.each` + multiple `describe`), and React via `jest-launchdarkly-mock`. |
-| [`launchdarkly-flag-scaffolding`](skills/launchdarkly-flag-scaffolding/SKILL.md) | Scaffold a removable, both-states-tested flag-gated code path in Java or TypeScript (a single-boundary seam, named constant + removal note, and a TestData both-states test). |
+| [`launchdarkly-flag-scaffolding`](skills/launchdarkly-flag-scaffolding/SKILL.md) | Scaffold a removable, both-states-tested flag-gated code path in Java, TypeScript (Node), browser (v4 client-side JS), or React (v4) — a single-boundary seam, named constant + removal note, and a both-states test. |
 | [`launchdarkly-flag-removal`](skills/launchdarkly-flag-removal/SKILL.md) | Safely retire a flag: collapse the seam to the chosen winning variation, remove the dead branch and branch-only tests, and report any usage it cannot safely collapse. |
 
 ### Agent
@@ -51,10 +54,16 @@ commands are provided as skills).
 
 ## Installation
 
-This is a standalone GitHub Copilot plugin (not published to a marketplace).
-Install it from its GitHub repository / local path with the GitHub Copilot CLI
-(`copilot plugin --help` for the exact subcommands in your version). Once
-installed, the skills activate when you work with LaunchDarkly code and the
+This plugin is distributed via the vendored **stride-copilot-marketplace**
+catalog. Register the marketplace and install the plugin with the GitHub Copilot
+CLI:
+
+```bash
+copilot plugin marketplace add cheezy/stride-copilot-marketplace
+copilot plugin install launchdarkly-copilot
+```
+
+Once installed, the skills activate when you work with LaunchDarkly code and the
 review agent becomes available.
 
 ## Security
@@ -69,9 +78,9 @@ review agent becomes available.
 
 ## Local-load validation
 
-For v0.1.0 the layout was validated against the on-disk component set:
+For v0.2.0 the layout was validated against the on-disk component set:
 
-- Root `plugin.json` is valid JSON (v0.1.0) with the `agents`/`skills` keys.
+- Root `plugin.json` is valid JSON (v0.2.0) with the `agents`/`skills` keys.
 - All **8 skills** have valid `name`/`description` frontmatter and are indexed
   above.
 - The **agent** (`launchdarkly-reviewer.agent.md`) has valid frontmatter (a
@@ -82,8 +91,10 @@ unindexed components and no indexed-but-missing components.
 
 ### Follow-ups
 
-- None outstanding for v0.1.0. A marketplace listing is intentionally out of
-  scope for this release.
+- None outstanding for v0.2.0. The plugin is published through the
+  **stride-copilot-marketplace** vendored catalog; keep its `marketplace.json`
+  entry and Plugins-table row in sync with this plugin's `plugin.json` version on
+  each release.
 
 ## License
 
