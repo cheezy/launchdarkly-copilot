@@ -76,18 +76,33 @@ review agent becomes available.
   secret-dependent logic purely on a client-side flag value (those values are
   visible to users).
 
-## Local-load validation
+## Validation
 
-For v0.2.0 the layout was validated against the on-disk component set:
+Run the dependency-free validation smoke script with plain Node (no
+`npm install`, no third-party packages). It exits non-zero on any violation:
 
-- Root `plugin.json` is valid JSON (v0.2.0) with the `agents`/`skills` keys.
-- All **8 skills** have valid `name`/`description` frontmatter and are indexed
-  above.
-- The **agent** (`launchdarkly-reviewer.agent.md`) has valid frontmatter (a
-  `tools:` list) and is indexed above.
+```bash
+node scripts/validate.mjs
+```
 
-The README component index matches the files on disk one-to-one; there are no
-unindexed components and no indexed-but-missing components.
+It checks:
+
+- **Version parity** — `plugin.json` version equals the top `CHANGELOG.md`
+  entry, the README **Status** line, and (when the vendored
+  `stride-copilot-marketplace` repo is checked out beside this one, or pointed at
+  by `STRIDE_COPILOT_MARKETPLACE`) that repo's `marketplace.json` plugin entry
+  and README Plugins-table row.
+- **Inventory** — every `skills/*/SKILL.md` has `name` + `description`
+  frontmatter, the agent has a non-empty `tools:` list, and the README component
+  index maps to the files on disk one-to-one (no unindexed or indexed-but-missing
+  components).
+- **References** — every namespaced `skills/…` / `agents/…` link in this README
+  resolves to a real file.
+- **v3 drift guard** — the legacy v3 package/API identifiers
+  (`launchdarkly-js-client-sdk`, `launchdarkly-react-client-sdk`,
+  `withLDProvider`, `asyncWithLDProvider`, `useFlags`, and a bare `initialize(`)
+  appear **only** inside the labeled `## Legacy v3` section of the
+  `launchdarkly-typescript-client` skill, never in its primary content.
 
 ### Follow-ups
 
